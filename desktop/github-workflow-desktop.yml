@@ -49,6 +49,9 @@ jobs:
             script: dist:win
             glob: '*.exe'
     runs-on: ${{ matrix.os }}
+    env:
+      # true only on the Mac build and only when all five Apple secrets are set in the repository (see desktop/README.md)
+      SIGN_MAC: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_LINK != '' && secrets.MAC_CSC_KEY_PASSWORD != '' && secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,11 +64,25 @@ jobs:
         working-directory: desktop
         run: npm ci --no-audit --no-fund
       - name: Build
+        if: env.SIGN_MAC != 'true'
         working-directory: desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run ${{ matrix.script }}
+      - name: Build, sign and have Apple check the app (Mac, when the Apple secrets are set)
+        if: env.SIGN_MAC == 'true'
+        working-directory: desktop
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node build/sign-on.js
+          npm run dist:mac
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.os }}
@@ -75,6 +92,8 @@ jobs:
   release:
     needs: [version, build]
     runs-on: ubuntu-latest
+    env:
+      MAC_SIGNED: ${{ secrets.MAC_CSC_LINK != '' && secrets.MAC_CSC_KEY_PASSWORD != '' && secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -93,8 +112,8 @@ jobs:
             - ويندوز 10 أو أحدث (64 بت): Zeto-Setup.exe
             - macOS 12 أو أحدث (Apple Silicon وIntel): Zeto.dmg
 
-            التطبيق غير مسجّل بعد لدى مايكروسوفت وآبل، فقد يظهر تنبيه عند أول تشغيل فقط.
-            ويندوز: «مزيد من المعلومات» ثم «التشغيل على أي حال». ماك: إعدادات النظام › الخصوصية والأمان › «فتح على أي حال».
+            ${{ env.MAC_SIGNED == 'true' && 'نسخة ماك موقعة ومعتمدة من آبل، فتفتح مباشرة.' || 'التطبيق غير مسجّل بعد لدى مايكروسوفت وآبل، فقد يظهر تنبيه عند أول تشغيل فقط.' }}
+            ${{ env.MAC_SIGNED == 'true' && 'ويندوز: قد يظهر تنبيه عند أول تشغيل فقط. «مزيد من المعلومات» ثم «التشغيل على أي حال».' || 'ويندوز: «مزيد من المعلومات» ثم «التشغيل على أي حال». ماك: إعدادات النظام › الخصوصية والأمان › «فتح على أي حال».' }}
           files: |
             files/*.dmg
             files/*.exe

@@ -3,7 +3,7 @@
 // remembers its size. The app itself updates on the server; this shell rarely needs to change.
 const { app, BrowserWindow, Menu, shell, session, ipcMain, dialog, net, nativeTheme } = require('electron');
 const path = require('path'); const fs = require('fs');
-const printing = require('./lib/printing'); const { windowState } = require('./lib/state');
+const printing = require('./lib/printing'); const { windowState } = require('./lib/state'); const { watchdog } = require('./lib/watchdog');
 
 // The hosted app. desktop/config.json carries the address and any extra origins (a custom domain later), so a domain move
 // needs only that file changed; REVO_URL overrides it for local tests.
@@ -33,8 +33,21 @@ function createWindow() {
   if (st.maximized) win.maximize();
   if (st.fullscreen) win.setFullScreen(true);
   win.once('ready-to-show', () => win.show());
+  // A first page that neither arrives nor fails (the line answers, then stalls) used to leave this window empty for good.
+  // 15 seconds after a load of the app begins with nothing arrived, the retry page is shown (lib/watchdog.js). The page's own
+  // guard takes over once the page has started to arrive.
+  const dog = watchdog(15000, () => {
+    if (!win) return; try { win.webContents.stop(); } catch (e) { /* nothing was loading */ }
+    win.loadFile(path.join(__dirname, 'offline.html'), { query: { url: APP_URL, code: 'slow' } }); if (!win.isVisible()) win.show();
+  });
+  win.webContents.on('did-start-navigation', (e, url, isInPlace, isMainFrame) => {
+    const d = e && typeof e.isMainFrame === 'boolean' ? e : { url, isMainFrame, isSameDocument: isInPlace }; // newer Electron gives one details object
+    if (d.isMainFrame && !d.isSameDocument && /^https?:/.test(String(d.url || ''))) dog.start();
+  });
+  win.webContents.on('did-navigate', () => dog.stop());
   win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => {
     // -3 is "aborted" (a normal redirect or a stopped load). Anything else on the main frame: show the offline page.
+    if (isMain) dog.stop();
     if (!isMain || code === -3) return;
     win.loadFile(path.join(__dirname, 'offline.html'), { query: { url: APP_URL, code: String(code) } });
   });
@@ -47,7 +60,10 @@ function createWindow() {
   });
   win.webContents.on('will-navigate', (e, url) => { if (/^https?:/.test(url) && !ours(url)) { e.preventDefault(); shell.openExternal(url); } });
   win.webContents.on('page-title-updated', e => e.preventDefault());
-  win.on('closed', () => { win = null; });
+  // A page that stopped (its process ended) or froze shows the page with «أعد المحاولة» instead of a blank window.
+  win.webContents.on('render-process-gone', (e, d) => { if (!win || (d && d.reason === 'clean-exit')) return; win.loadFile(path.join(__dirname, 'offline.html'), { query: { url: APP_URL, code: 'gone' } }); });
+  win.on('unresponsive', () => { if (win) win.webContents.reload(); });
+  win.on('closed', () => { dog.stop(); win = null; });
   win.loadURL(APP_URL);
 }
 

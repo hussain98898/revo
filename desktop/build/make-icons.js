@@ -1,10 +1,11 @@
 // Renders the computer app's icons from the shared mark. Run: node desktop/build/make-icons.js
 // icon.png (1024 px): the Mac icon, on the Mac icon grid (the square takes 824 of 1024 and has the Mac corner).
 // icon.ico: the Windows icon, seven sizes drawn one by one (16 to 256) so the small ones stay sharp.
-const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const { markSvg } = require('../../cloud/mark');
+// Round 41: 48 px and up carry the glass finish; 16, 24 and 32 stay the flat mark.
+const { chromium } = require('playwright'); const path = require('path'); const fs = require('fs'); const { markSvg, glassSvg } = require('../../cloud/mark');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1024, height: 1024 } });
-  const shot = async (size, o) => { await p.setViewportSize({ width: size, height: size }); await p.setContent('<!doctype html><html><body style="margin:0;background:transparent">' + markSvg(size, o) + '</body></html>'); return p.screenshot({ omitBackground: true, clip: { x: 0, y: 0, width: size, height: size } }); };
+  const shot = async (size, o) => { await p.setViewportSize({ width: size, height: size }); await p.setContent('<!doctype html><html><body style="margin:0;background:transparent">' + (size >= 48 ? glassSvg(size, o) : markSvg(size, o)) + '</body></html>'); return p.screenshot({ omitBackground: true, clip: { x: 0, y: 0, width: size, height: size } }); };
   fs.writeFileSync(path.join(__dirname, 'icon.png'), await shot(1024, { pad: 0.098, r: 0.225 }));
   // Windows shows icons edge to edge: no margin at the small sizes, a hair at the large ones.
   const sizes = [16, 24, 32, 48, 64, 128, 256]; const pngs = [];

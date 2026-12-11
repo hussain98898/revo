@@ -5,6 +5,7 @@
 const { execSync } = require('child_process'); const path = require('path'); const fs = require('fs');
 exports.default = async function afterPack(context) {
   if (context.electronPlatformName !== 'darwin') return;
+  if (process.env.CSC_LINK) return; // a real certificate is given: the builder signs the app itself after this step
   if (/-temp$/.test(context.appOutDir)) return;
   const appPath = path.join(context.appOutDir, context.packager.appInfo.productFilename + '.app');
   if (!fs.existsSync(appPath)) return;
