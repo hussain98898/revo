@@ -4,7 +4,7 @@
 //    (Windows: the spooler's WritePrinter through a small PowerShell helper; macOS and Linux: CUPS `lp -o raw`)
 //  - probe: is the network printer answering right now?
 // Every error carries a short Arabic message the app shows as it is.
-const net = require('net'); const fs = require('fs'); const os = require('os'); const path = require('path'); const { spawn } = require('child_process');
+const net = require('net'); const fs = require('fs'); const os = require('os'); const path = require('path'); const { spawn } = require('child_process'); const NF = require('./netfind');
 
 const MSG = {
   refused: 'الطابعة لا تستجيب على هذا العنوان والمنفذ. تأكد من العنوان ومن أنها على نفس الشبكة',
@@ -61,22 +61,32 @@ function localSubnets() {
   }));
   return out.slice(0, 4);
 }
-// Search the local network for receipt printers: every address of this computer's networks is tried on the raw printing port
-// (9100), many at a time, so the whole search takes two to three seconds. Nothing is sent to the devices found.
+// Search the local network for receipt printers: every address of this computer's networks (by each network's own mask, so a
+// /23 or /22 network is searched whole) is tried on the raw printing port (9100), many at a time, so the search takes two to
+// three seconds. Nothing is sent to the devices found. Each printer found carries its hardware address (mac) when the system
+// knows it: that is how the app finds the same printer again after the router gives it another address.
 async function scanNet(opts) {
   opts = opts || {}; const port = Number(opts.port) || 9100; const timeout = Math.max(150, Math.min(2000, Number(opts.timeoutMs) || 450)); const conc = Math.max(8, Math.min(128, Number(opts.concurrency) || 64));
-  const subs = Array.isArray(opts.subnets) && opts.subnets.length ? opts.subnets.map(b => ({ base: String(b), self: '' })) : localSubnets();
+  const nets = Array.isArray(opts.subnets) && opts.subnets.length ? opts.subnets.map(b => ({ cidr: String(b) + '.0/24', self: '', hosts: Array.from({ length: 254 }, (_, i) => String(b) + '.' + (i + 1)) })) : NF.subnets();
   const hosts = [];
-  subs.forEach(sn => { for (let i = 1; i < 255; i++) { const h = sn.base + '.' + i; if (h !== sn.self) hosts.push(h); } });
+  nets.forEach(n => n.hosts.forEach(h => { if (h !== n.self && !hosts.includes(h)) hosts.push(h); }));
   // factory addresses of common receipt printers, in case the printer was never given an address on this network
-  (opts.extra || ['192.168.123.100', '192.168.1.100', '192.168.0.100', '192.168.1.87', '192.168.2.250']).forEach(h => { if (!hosts.includes(h)) hosts.push(h); });
-  const found = []; let idx = 0;
-  const worker = async () => { while (idx < hosts.length) { const h = hosts[idx++]; const t0 = Date.now(); if (await probe(h, port, timeout)) found.push({ host: h, port, ms: Date.now() - t0 }); } };
-  await Promise.all(Array.from({ length: Math.min(conc, hosts.length) }, worker));
+  (opts.extra || FACTORY).forEach(h => { if (!hosts.includes(h)) hosts.push(h); });
+  const found = await NF.sweep(hosts, port, probe, { timeoutMs: timeout, concurrency: conc });
+  let nb = []; try { nb = await (opts.neighbors || NF.neighbors)(); } catch (e) { nb = []; }
+  found.forEach(f => { const r = nb.find(x => x.ip === f.host); if (r) f.mac = r.mac; });
   const num = h => h.split('.').reduce((n, x) => n * 256 + Number(x), 0);
   found.sort((a, b) => num(a.host) - num(b.host));
-  return { found, scanned: hosts.length, subnets: subs.map(sn => sn.base + '.0/24'), port };
+  return { found, scanned: hosts.length, subnets: nets.map(n => n.cidr), port };
 }
+// The addresses receipt printers leave the factory with (Xprinter and its kin 192.168.123.100, Epson 192.168.192.168, and the usual others).
+const FACTORY = ['192.168.123.100', '192.168.192.168', '192.168.1.100', '192.168.0.100', '192.168.1.87', '192.168.0.87', '192.168.2.250', '192.168.1.200'];
+// A printer that sits on a factory address OUTSIDE this computer's networks cannot be reached from here: say which networks this
+// computer is on, so the app can tell the person what to change (the printer to «DHCP», or its address to this network's range).
+function netInfo() { return { subnets: NF.subnets().map(n => ({ name: n.name, self: n.self, cidr: n.cidr })), factory: FACTORY.slice() }; }
+// The hardware address of the printer at this address, and where a known printer lives now.
+const macOf = host => NF.macOf(String(host || ''), { probe, port: 9100 }).catch(() => null);
+const findByMac = (mac, port) => NF.findByMac(mac, { probe, port: Number(port) || 9100 }).catch(() => null);
 
 function probe(host, port, timeoutMs) {
   return new Promise(resolve => {
@@ -240,4 +250,4 @@ async function printRawSystem(printerName, bytes, printers) {
   } finally { setTimeout(() => { try { fs.unlinkSync(file); } catch (e) { /* already gone */ } }, 15000); }
 }
 
-module.exports = { printNet, probe, printRawSystem, scanNet, localSubnets, warmUp, shutdown, MSG, _internal: { toBuffer, helperPath, PS_RAW, PS_WORKER, sendNet } };
+module.exports = { printNet, probe, printRawSystem, scanNet, localSubnets, macOf, findByMac, netInfo, FACTORY, warmUp, shutdown, MSG, _internal: { toBuffer, helperPath, PS_RAW, PS_WORKER, sendNet } };

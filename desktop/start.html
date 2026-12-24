@@ -1,0 +1,88 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زيتو</title>
+<style>
+/* The computer app's own page (his note 1115). It is on screen the moment the app starts, before anything has been asked of the network, and
+   it is the same picture as the system's own first screen, so the one becomes the other without a jump. When Zeto cannot be reached it
+   says what was found to stand in the way (lib/door.js), never a guess, and the app goes on trying behind it. */
+@font-face { font-family: "Readex Pro"; src: url(fonts/readex-ar.woff2) format("woff2"); font-weight: 160 700; font-display: block; unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "Readex Pro"; src: url(fonts/readex-lat.woff2) format("woff2"); font-weight: 160 700; font-display: block; unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+2212; }
+@font-face { font-family: "Alexandria"; src: url(fonts/alex-ar.woff2) format("woff2"); font-weight: 100 900; font-display: block; unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+:root { --page: #F3F4F6; --card: #FFFFFF; --card-in: 0 0 0 1px rgba(11, 26, 18, .06), 0 1px 2px rgba(11, 26, 18, .04), 0 16px 40px -12px rgba(11, 26, 18, .12); --ink: #0B1A12; --ink-2: #43524A; --ink-3: #5E6B62; --groove: #D7DBE0; --run: #157A45; --sign: #F1F7F4; --on-sign: #157A45; --focus: #157A45;
+  --main: linear-gradient(#DDF98A 0%, #CBF35F 48%, #BBE946 100%); --main-edge: #C8F25A; --main-in: inset 0 1px 0 rgba(255, 255, 255, .72), inset 0 -1px 0 rgba(66, 100, 0, .12), inset 0 0 0 1px rgba(66, 100, 0, .11);
+  --two: linear-gradient(#FFFFFF 0%, #F5F6F7 100%); --two-edge: #D7DBE0; --two-in: 0 1px 0 rgba(11, 26, 18, .05); }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0C100E; --card: #151A18; --card-in: 0 0 0 1px #272E2B; --ink: #EEF2EF; --ink-2: #BBC4BE; --ink-3: #98A39D; --groove: #353E39; --run: #C8F25A; --sign: #18211A; --on-sign: #C8F25A; --focus: #C8F25A;
+  --main: linear-gradient(#D8F680 0%, #C8F25A 50%, #B4E33F 100%); --main-in: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(66, 100, 0, .14); --two: linear-gradient(rgba(255, 255, 255, .035), rgba(255, 255, 255, 0)), #1D2321; --two-edge: #353E39; --two-in: none; } }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.6 "Readex Pro", "Segoe UI", Tahoma, system-ui, sans-serif; display: grid; place-items: center; padding: 24px; overflow: auto; -webkit-user-select: none; user-select: none; cursor: default; }
+[hidden] { display: none !important; }
+.open { display: grid; justify-items: center; }
+.mark { width: 64px; height: 64px; background: url("data:image/svg+xml,%3Csvg%20viewBox=%220%200%20309.375%20309.375%22%20fill=%22none%22%20xmlns=%22http://www.w3.org/2000/svg%22%20xmlns:xlink=%22http://www.w3.org/1999/xlink%22%3E%3Cg%3E%3Cpath%20d=%22M222.891%200H86.4844C38.7204%200%206.10352e-05%2038.7204%206.10352e-05%2086.4844V222.891C6.10352e-05%20270.655%2038.7204%20309.375%2086.4844%20309.375H222.891C270.655%20309.375%20309.375%20270.655%20309.375%20222.891V86.4844C309.375%2038.7204%20270.655%200%20222.891%200Z%22%20fill=%22url(%23paint0_linear_1_3)%22/%3E%3Cpath%20d=%22M86.4844%201.20862H222.891C269.987%201.20862%20308.167%2039.3879%20308.167%2086.4845V222.891C308.167%20269.987%20269.987%20308.167%20222.891%20308.167H86.4844C39.3878%20308.167%201.2085%20269.987%201.2085%20222.891V86.4845C1.2085%2039.3879%2039.3878%201.20862%2086.4844%201.20862Z%22%20stroke-width=%222.41699%22%20stroke=%22url(%23paint1_linear_1_3)%22/%3E%3Cg%3E%3Cmask%20id=%22mask0_1_3%22%20style=%22mask-type:luminance%22%20maskUnits=%22userSpaceOnUse%22%20x=%220%22%20y=%220%22%20width=%22310%22%20height=%22310%22%3E%3Cg%3E%3Cpath%20d=%22M222.891%200H86.4844C38.7204%200%206.10352e-05%2038.7204%206.10352e-05%2086.4844V222.891C6.10352e-05%20270.655%2038.7204%20309.375%2086.4844%20309.375H222.891C270.655%20309.375%20309.375%20270.655%20309.375%20222.891V86.4844C309.375%2038.7204%20270.655%200%20222.891%200Z%22%20fill=%22white%22/%3E%3C/g%3E%3C/mask%3E%3Cg%20mask=%22url(%23mask0_1_3)%22%3E%3Cg%3E%3Cg%3E%3Cg%20opacity=%220.42%22%3E%3Cg%20filter=%22url(%23filter0_f_1_3)%22%3E%3Cpath%20d=%22M137.543%20265.434C113.309%20265.434%2092.8125%20261.395%2076.0547%20253.317C59.2969%20245.239%2047.1367%20233.852%2039.5743%20219.157C32.0977%20204.462%2030.0782%20187.446%2033.5157%20168.11C36.9532%20148.517%2044.9883%20131.415%2057.6211%20116.806C70.3398%20102.11%2086.4961%2090.7237%20106.09%2082.6456C125.683%2074.5674%20147.598%2070.5284%20171.832%2070.5284C196.066%2070.5284%20216.562%2074.5674%20233.32%2082.6456C250.078%2090.7237%20262.238%20102.11%20269.8%20116.806C277.277%20131.415%20279.297%20148.517%20275.859%20168.11C272.422%20187.446%20264.386%20204.462%20251.754%20219.157C239.035%20233.852%20222.879%20245.239%20203.285%20253.317C183.691%20261.395%20161.777%20265.434%20137.543%20265.434Z%22%20fill=%22%230F2A1B%22/%3E%3C/g%3E%3C/g%3E%3Cpath%20d=%22M137.543%20252.14C113.308%20252.14%2092.8123%20248.101%2076.0546%20240.023C59.2968%20231.945%2047.1366%20220.558%2039.5741%20205.863C32.0976%20191.167%2030.0781%20174.152%2033.5156%20154.816C36.953%20135.222%2044.9882%20118.121%2057.621%20103.511C70.3397%2088.816%2086.4959%2077.4293%20106.09%2069.3512C125.683%2061.2731%20147.597%2057.234%20171.832%2057.234C196.066%2057.234%20216.562%2061.2731%20233.32%2069.3512C250.078%2077.4293%20262.238%2088.816%20269.8%20103.511C277.277%20118.121%20279.296%20135.222%20275.859%20154.816C272.421%20174.152%20264.386%20191.167%20251.753%20205.863C239.035%20220.558%20222.879%20231.945%20203.285%20240.023C183.691%20248.101%20161.777%20252.14%20137.543%20252.14Z%22%20fill=%22url(%23paint2_linear_1_3)%22/%3E%3Cg%3E%3Cmask%20id=%22mask1_1_3%22%20style=%22mask-type:luminance%22%20maskUnits=%22userSpaceOnUse%22%20x=%2231%22%20y=%2257%22%20width=%22247%22%20height=%22196%22%3E%3Cg%3E%3Cpath%20d=%22M137.543%20252.14C113.308%20252.14%2092.8123%20248.101%2076.0546%20240.023C59.2968%20231.945%2047.1366%20220.558%2039.5741%20205.863C32.0976%20191.167%2030.0781%20174.152%2033.5156%20154.816C36.953%20135.222%2044.9882%20118.121%2057.621%20103.511C70.3397%2088.816%2086.4959%2077.4293%20106.09%2069.3512C125.683%2061.2731%20147.597%2057.234%20171.832%2057.234C196.066%2057.234%20216.562%2061.2731%20233.32%2069.3512C250.078%2077.4293%20262.238%2088.816%20269.8%20103.511C277.277%20118.121%20279.296%20135.222%20275.859%20154.816C272.421%20174.152%20264.386%20191.167%20251.753%20205.863C239.035%20220.558%20222.879%20231.945%20203.285%20240.023C183.691%20248.101%20161.777%20252.14%20137.543%20252.14Z%22%20fill=%22white%22/%3E%3C/g%3E%3C/mask%3E%3Cg%20mask=%22url(%23mask1_1_3)%22%3E%3Cg%3E%3Cpath%20d=%22M309.375%200.000244141H0.000183105V309.375H309.375V0.000244141Z%22%20fill=%22url(%23paint3_radial_1_3)%22/%3E%3Cpath%20d=%22M309.375%200.000244141H0.000183105V309.375H309.375V0.000244141Z%22%20fill=%22url(%23paint4_linear_1_3)%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3Cg%3E%3Cg%3E%3Cuse%20xlink:href=%22%23stroke0_1_3%22%20fill=%22url(%23paint5_linear_1_3)%22/%3E%3Cmask%20id=%22stroke1_1_3%22%20fill=%22white%22%3E%3Cuse%20xlink:href=%22%23stroke0_1_3%22/%3E%3C/mask%3E%3Cpath%20d=%22M96.0352%20201.481L101.062%20173.121L160.617%20136.899H107.766L112.922%20107.895H217.207L212.18%20136.254L152.625%20172.477H206.121L200.965%20201.481H96.0352Z%22%20stroke-width=%221.44%22%20stroke=%22url(%23paint6_linear_1_3)%22%20mask=%22url(%23stroke1_1_3)%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/g%3E%3Cdefs%3E%3Cfilter%20id=%22filter0_f_1_3%22%20x=%225.97166%22%20y=%2244.6084%22%20width=%22297.431%22%20height=%22246.746%22%20filterUnits=%22userSpaceOnUse%22%20color-interpolation-filters=%22sRGB%22%3E%3CfeFlood%20flood-opacity=%220%22%20result=%22BackgroundImageFix%22/%3E%3CfeBlend%20mode=%22normal%22%20in=%22SourceGraphic%22%20in2=%22BackgroundImageFix%22%20result=%22shape%22/%3E%3CfeGaussianBlur%20stdDeviation=%2212.96%22%20result=%22effect1_foregroundBlur_1_3%22/%3E%3C/filter%3E%3ClinearGradient%20id=%22paint0_linear_1_3%22%20x1=%226.10352e-05%22%20y1=%220%22%20x2=%226.10352e-05%22%20y2=%22309.375%22%20gradientUnits=%22userSpaceOnUse%22%3E%3Cstop%20stop-color=%22%23DCFA78%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23B3E13F%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22paint1_linear_1_3%22%20x1=%221.2085%22%20y1=%221.20862%22%20x2=%221.2085%22%20y2=%22308.167%22%20gradientUnits=%22userSpaceOnUse%22%3E%3Cstop%20stop-color=%22%23EEFFAA%22%20stop-opacity=%220.9%22/%3E%3Cstop%20offset=%220.3%22%20stop-color=%22%23EEFFAA%22%20stop-opacity=%220%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22paint2_linear_1_3%22%20x1=%22117.849%22%20y1=%2257.234%22%20x2=%22157.38%22%20y2=%22256.478%22%20gradientUnits=%22userSpaceOnUse%22%3E%3Cstop%20stop-color=%22%232C6A45%22/%3E%3Cstop%20offset=%220.38%22%20stop-color=%22%231B4A30%22/%3E%3Cstop%20offset=%220.8%22%20stop-color=%22%2310301F%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230A2015%22/%3E%3C/linearGradient%3E%3CradialGradient%20id=%22paint3_radial_1_3%22%20cx=%220%22%20cy=%220%22%20r=%221%22%20gradientUnits=%22userSpaceOnUse%22%20gradientTransform=%22translate(123.75%2049.5002)%20scale(191.813)%22%3E%3Cstop%20stop-color=%22white%22%20stop-opacity=%220.3%22/%3E%3Cstop%20offset=%220.55%22%20stop-color=%22white%22%20stop-opacity=%220.054%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22white%22%20stop-opacity=%220%22/%3E%3C/radialGradient%3E%3ClinearGradient%20id=%22paint4_linear_1_3%22%20x1=%220.000183105%22%20y1=%220.000244141%22%20x2=%220.000183105%22%20y2=%22309.375%22%20gradientUnits=%22userSpaceOnUse%22%3E%3Cstop%20offset=%220.55%22%20stop-opacity=%220%22/%3E%3Cstop%20offset=%221%22%20stop-opacity=%220.26%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22paint5_linear_1_3%22%20x1=%2296.0352%22%20y1=%22107.895%22%20x2=%2296.0352%22%20y2=%22201.481%22%20gradientUnits=%22userSpaceOnUse%22%3E%3Cstop%20stop-color=%22%23F0FFB0%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23C8F25A%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22paint6_linear_1_3%22%20x1=%22156.621%22%20y1=%22107.895%22%20x2=%22156.621%22%20y2=%22201.481%22%20gradientUnits=%22userSpaceOnUse%22%3E%3Cstop%20stop-color=%22white%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22white%22%20stop-opacity=%220%22/%3E%3C/linearGradient%3E%3Cpath%20id=%22stroke0_1_3%22%20d=%22M96.0352%20201.481L101.062%20173.121L160.617%20136.899H107.766L112.922%20107.895H217.207L212.18%20136.254L152.625%20172.477H206.121L200.965%20201.481H96.0352Z%22/%3E%3C/defs%3E%3C/svg%3E") center / contain no-repeat; }
+.bar { width: 112px; height: 3px; margin: 24px 0; border-radius: 3px; background: var(--groove); overflow: hidden; }
+.bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--run); animation: run 1.15s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes run { from { transform: translateX(110%); } to { transform: translateX(-260%); } }
+.open p { margin: 0; min-height: 25px; color: var(--ink-2); line-height: 25px; opacity: 0; transition: opacity .25s; }
+.open p.on { opacity: 1; }
+.say { width: min(470px, 100%); padding: 40px 32px 28px; border-radius: 28px; background: var(--card); box-shadow: var(--card-in); display: grid; justify-items: center; text-align: center; animation: in .24s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } }
+.sign { width: 56px; height: 56px; border-radius: 50%; background: var(--sign); color: var(--on-sign); display: grid; place-items: center; }
+.sign svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+h1 { margin: 20px 0 0; font: 700 27px/1.35 "Alexandria", "Readex Pro", "Segoe UI", Tahoma, sans-serif; letter-spacing: -.01em; text-wrap: balance; }
+.say p { margin: 8px 0 0; color: var(--ink-2); text-wrap: balance; }
+.acts { width: 100%; display: grid; gap: 8px; margin-top: 28px; }
+button { font: 600 16px/24px "Readex Pro", "Segoe UI", Tahoma, sans-serif; min-height: 50px; padding: 12px 24px; border-radius: 999px; border: 1px solid var(--two-edge); background: var(--two); box-shadow: var(--two-in); color: var(--ink); cursor: pointer; }
+button.main { border-color: var(--main-edge); background: var(--main); box-shadow: var(--main-in); color: #0B1A12; }
+button:active { transform: scale(.985); }
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-top: 24px; color: var(--ink-3); font-size: 14px; }
+.foot button { min-height: 32px; padding: 3px 14px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main class="open" id="open"><span class="mark" role="img" aria-label="زيتو"></span><span class="bar" aria-hidden="true"><i></i></span><p id="line" role="status"></p></main>
+<main class="say" id="say" hidden>
+  <span class="sign" id="sign" aria-hidden="true"></span>
+  <h1 id="title"></h1><p id="text"></p>
+  <div class="acts"><button class="main" id="retry">إعادة المحاولة</button><button id="web">افتح في المتصفح</button></div>
+  <div class="foot"><span id="code"></span><button id="copy">نسخ التقرير</button></div>
+</main>
+<script>
+(function () {
+  // what was found: [title, line, sign]
+  var SAY = {
+    none: ['لا يوجد إنترنت الآن', 'يفتح زيتو وحده عند عودته.', 'off'],
+    blocked: ['شيء يمنع زيتو من الاتصال', 'إنترنتك يعمل. أوقف الـ VPN، أو اسمح لبرنامج Zeto في برنامج الحماية.', 'shield'],
+    proxy: ['إعداد قديم يمنع الاتصال', 'أوقف الوكيل (Proxy) أو الـ VPN من إعدادات الشبكة.', 'shield'],
+    portal: ['الشبكة تطلب تسجيل الدخول', 'افتح المتصفح وادخل إلى الشبكة أولًا.', 'wifi'],
+    clock: ['ساعة الكمبيوتر غير صحيحة', 'اجعل التاريخ والوقت «تلقائيًا» من الإعدادات.', 'clock'],
+    server: ['تعذّر الوصول إلى زيتو', 'إنترنتك يعمل. نعيد المحاولة وحدنا.', 'off'],
+    gone: ['توقفت صفحة زيتو', 'بياناتك محفوظة. نفتحها من جديد.', 'again'],
+  };
+  var IC = {
+    off: '<path d="M3 3l18 18M7 18a5 5 0 0 1-1.5-9.8M10 6.4A6 6 0 0 1 19.5 10a4 4 0 0 1 1.3 7.2M18 18H9"/>',
+    shield: '<path d="M12 3l7 3v5.2c0 4.4-2.9 7.9-7 9.8-4.1-1.9-7-5.4-7-9.800V6z"/><path d="M12 8.500v4M12 15.700v.01"/>',
+    wifi: '<path d="M2.5 9a14 14 0 0 1 19 0M5.8 12.600a9 9 0 0 1 12.4 0M9 16a4.5 4.5 0 0 1 6 0M12 19.400v.01"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.200V12l3.2 2"/>',
+    again: '<path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20.5 5v6h-6"/>',
+  };
+  var $ = function (id) { return document.getElementById(id); }, D = window.zetoDoor, now = '', timer = 0;
+  function line(t) { $('line').textContent = t; $('line').className = t ? 'on' : ''; }
+  function put(s) {
+    if (!s) return; var k = s.k, w = SAY[k]; $('code').textContent = (s.code ? 'رقم الخطأ ' + Math.abs(s.code) + '، ' : '') + 'نسخة ' + (s.version || ''); if (k === now) return; now = k; clearTimeout(timer);
+    $('open').hidden = !!w; $('say').hidden = !w; document.documentElement.dataset.k = k;
+    if (!w) { if (k === 'slow') line('الاتصال بطيء، ما زلنا نفتح زيتو'); else { line(''); timer = setTimeout(function () { line('نفتح زيتو…'); }, 2500); } return; }
+    $('title').textContent = w[0]; $('text').textContent = w[1]; $('sign').innerHTML = '<svg viewBox="0 0 24 24">' + IC[w[2]] + '</svg>'; $('retry').textContent = k === 'gone' ? 'فتح زيتو' : 'إعادة المحاولة';
+  }
+  $('retry').addEventListener('click', function () { now = ''; put({ k: 'opening' }); if (D) D.retry(); });
+  $('web').addEventListener('click', function () { if (D) D.browser(); });
+  $('copy').addEventListener('click', function () { var b = $('copy'); if (D) D.report(); b.textContent = 'تم النسخ'; setTimeout(function () { b.textContent = 'نسخ التقرير'; }, 2000); });
+  put({ k: 'opening' }); if (D) D.on(put);
+  window.__put = put;
+})();
+</script>
+</body>
+</html>
